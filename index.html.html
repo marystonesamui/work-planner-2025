@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Planner - Nov 24 to Dec 31, 2025</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+        
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .save-status {
+            font-size: 0.9em;
+            color: #27ae60;
+            font-weight: 600;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+        
+        .btn-export {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-export:hover {
+            background: #2980b9;
+        }
+        
+        .btn-clear {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-clear:hover {
+            background: #c0392b;
+        }
+        
+        .btn-print {
+            background: #9b59b6;
+            color: white;
+        }
+        
+        .btn-print:hover {
+            background: #8e44ad;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            border-bottom: 4px solid #3498db;
+            padding-bottom: 15px;
+        }
+        
+        /* Week Selector */
+        .week-selector {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        
+        .week-selector-title {
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .week-checkboxes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .week-checkbox-item {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .week-checkbox-item:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .week-checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+        
+        .week-checkbox-label {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1em;
+            cursor: pointer;
+        }
+        
+        .week {
+            margin-bottom: 50px;
+            page-break-inside: avoid;
+            display: none;
+        }
+        
+        .week.visible {
+            display: block;
+        }
+        
+        .week-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px 8px 0 0;
+            font-size: 1.6em;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+        
+        .days-container {
+            border: 3px solid #667eea;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .day {
+            border-bottom: 2px solid #e0e0e0;
+            padding: 20px;
+            background: white;
+        }
+        
+        .day:last-child {
+            border-bottom: none;
+            border-radius: 0 0 6px 6px;
+        }
+        
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #3498db;
+        }
+        
+        .day-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .day-date {
+            font-size: 1.2em;
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+        
+        .day-content {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+            min-height: 80px;
+        }
+        
+        .section-title {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: "▸";
+            margin-right: 6px;
+            color: #3498db;
+            font-size: 1.2em;
+        }
+        
+        .section-content {
+            min-height: 60px;
+            font-size: 0.95em;
+            line-height: 1.8;
+            color: #4a5568;
+            padding: 8px;
+            border-radius: 4px;
+            cursor: text;
+            transition: background 0.2s;
+            outline: none;
+        }
+        
+        .section-content:hover {
+            background: #ffffff;
+        }
+        
+        .section-content:focus {
+            background: #ffffff;
+            box-shadow: 0 0 0 2px #3498db;
+        }
+        
+        .section-content:empty:before {
+            content: "Click to add notes...";
+            color: #cbd5e0;
+            font-style: italic;
+        }
+        
+        /* Specific colors for different sections */
+        .start { border-left-color: #27ae60; }
+        .start .section-title::before { color: #27ae60; }
+        
+        .finish { border-left-color: #e74c3c; }
+        .finish .section-title::before { color: #e74c3c; }
+        
+        .team { border-left-color: #9b59b6; }
+        .team .section-title::before { color: #9b59b6; }
+        
+        .contact { border-left-color: #f39c12; }
+        .contact .section-title::before { color: #f39c12; }
+        
+        .meet { border-left-color: #1abc9c; }
+        .meet .section-title::before { color: #1abc9c; }
+        
+        .buy { border-left-color: #e67e22; }
+        .buy .section-title::before { color: #e67e22; }
+        
+        .order { border-left-color: #34495e; }
+        .order .section-title::before { color: #34495e; }
+        
+        .followup { border-left-color: #c0392b; }
+        .followup .section-title::before { color: #c0392b; }
+        
+        .delegate { border-left-color: #16a085; }
+        .delegate .section-title::before { color: #16a085; }
+        
+        .hours { border-left-color: #2980b9; }
+        .hours .section-title::before { color: #2980b9; }
+        
+        .hours-section {
+            grid-column: 1 / -1;
+            background: #e8f4f8;
+            border-left-color: #2980b9;
+            font-weight: 600;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 15px;
+            }
+            
+            .header-controls, .week-selector {
+                display: none;
+            }
+            
+            .week {
+                display: block !important;
+                page-break-after: always;
+                margin-bottom: 0;
+            }
+            
+            .day {
+                page-break-inside: avoid;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .week-header {
+                font-size: 1.3em;
+            }
+            
+            .section-content {
+                background: white !important;
+                box-shadow: none !important;
+            }
+        }
+        
+        @media (max-width: 1200px) {
+            .day-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .week-checkboxes {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .week-header {
+                font-size: 1.2em;
+                padding: 12px;
+            }
+            
+            .day {
+                padding: 15px;
+            }
+            
+            .day-name {
+                font-size: 1.1em;
+            }
+            
+            .day-date {
+                font-size: 0.95em;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .header-controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-controls">
+            <div class="save-status" id="saveStatus">✓ Auto-saved</div>
+            <div class="controls">
+                <button class="btn btn-print" onclick="window.print()">🖨️ Print</button>
+                <button class="btn btn-export" onclick="exportData()">💾 Export Data</button>
+                <button class="btn btn-clear" onclick="clearAll()">🗑️ Clear All</button>
+            </div>
+        </div>
+        
+        <h1>📋 Work Planning - November 24 - December 31, 2025</h1>
+        
+        <!-- Week Selector -->
+        <div class="week-selector">
+            <div class="week-selector-title">📅 Select Weeks to Display</div>
+            <div class="week-checkboxes">
+                <label class="week-checkbox-item">
+                    <input type="checkbox" id="week1-toggle" checked onchange="toggleWeek('week1')">
+                    <span class="week-checkbox-label">Week 1: Nov 24-30, 2025</span>
+                </label>
+                <label class="week-checkbox-item">
+                    <input type="checkbox" id="week2-toggle" checked onchange="toggleWeek('week2')">
+                    <span class="week-checkbox-label">Week 2: Dec 1-7, 2025</span>
+                </label>
+                <label class="week-checkbox-item">
+                    <input type="checkbox" id="week3-toggle" checked onchange="toggleWeek('week3')">
+                    <span class="week-checkbox-label">Week 3: Dec 8-14, 2025</span>
+                </label>
+                <label class="week-checkbox-item">
+                    <input type="checkbox" id="week4-toggle" checked onchange="toggleWeek('week4')">
+                    <span class="week-checkbox-label">Week 4: Dec 15-21, 2025</span>
+                </label>
+                <label class="week-checkbox-item">
+                    <input type="checkbox" id="week5-toggle" checked onchange="toggleWeek('week5')">
+                    <span class="week-checkbox-label">Week 5: Dec 22-28, 2025</span>
+                </label>
+                <label class="week-checkbox-item">
+                    <input type="checkbox" id="week6-toggle" checked onchange="toggleWeek('week6')">
+                    <span class="week-checkbox-label">Week 6: Dec 29-31, 2025</span>
+                </label>
+            </div>
+        </div>
+        
+        <div id="plannerContent"></div>
+    </div>
+    
+    <script>
+        // Define all weeks data
+        const weeksData = [
+            {
+                id: 'week1',
+                title: 'Week 1: November 24-30, 2025',
+                days: [
+                    { name: 'Monday', date: 'November 24', key: '2025-11-24' },
+                    { name: 'Tuesday', date: 'November 25', key: '2025-11-25' },
+                    { name: 'Wednesday', date: 'November 26', key: '2025-11-26' },
+                    { name: 'Thursday', date: 'November 27 - Thanksgiving', key: '2025-11-27' },
+                    { name: 'Friday', date: 'November 28', key: '2025-11-28' },
+                    { name: 'Saturday', date: 'November 29', key: '2025-11-29' },
+                    { name: 'Sunday', date: 'November 30', key: '2025-11-30' }
+                ]
+            },
+            {
+                id: 'week2',
+                title: 'Week 2: December 1-7, 2025',
+                days: [
+                    { name: 'Monday', date: 'December 1', key: '2025-12-01' },
+                    { name: 'Tuesday', date: 'December 2', key: '2025-12-02' },
+                    { name: 'Wednesday', date: 'December 3', key: '2025-12-03' },
+                    { name: 'Thursday', date: 'December 4', key: '2025-12-04' },
+                    { name: 'Friday', date: 'December 5', key: '2025-12-05' },
+                    { name: 'Saturday', date: 'December 6', key: '2025-12-06' },
+                    { name: 'Sunday', date: 'December 7', key: '2025-12-07' }
+                ]
+            },
+            {
+                id: 'week3',
+                title: 'Week 3: December 8-14, 2025',
+                days: [
+                    { name: 'Monday', date: 'December 8', key: '2025-12-08' },
+                    { name: 'Tuesday', date: 'December 9', key: '2025-12-09' },
+                    { name: 'Wednesday', date: 'December 10', key: '2025-12-10' },
+                    { name: 'Thursday', date: 'December 11', key: '2025-12-11' },
+                    { name: 'Friday', date: 'December 12', key: '2025-12-12' },
+                    { name: 'Saturday', date: 'December 13', key: '2025-12-13' },
+                    { name: 'Sunday', date: 'December 14', key: '2025-12-14' }
+                ]
+            },
+            {
+                id: 'week4',
+                title: 'Week 4: December 15-21, 2025',
+                days: [
+                    { name: 'Monday', date: 'December 15', key: '2025-12-15' },
+                    { name: 'Tuesday', date: 'December 16', key: '2025-12-16' },
+                    { name: 'Wednesday', date: 'December 17', key: '2025-12-17' },
+                    { name: 'Thursday', date: 'December 18', key: '2025-12-18' },
+                    { name: 'Friday', date: 'December 19', key: '2025-12-19' },
+                    { name: 'Saturday', date: 'December 20', key: '2025-12-20' },
+                    { name: 'Sunday', date: 'December 21', key: '2025-12-21' }
+                ]
+            },
+            {
+                id: 'week5',
+                title: 'Week 5: December 22-28, 2025',
+                days: [
+                    { name: 'Monday', date: 'December 22', key: '2025-12-22' },
+                    { name: 'Tuesday', date: 'December 23', key: '2025-12-23' },
+                    { name: 'Wednesday', date: 'December 24 - Christmas Eve', key: '2025-12-24' },
+                    { name: 'Thursday', date: 'December 25 - Christmas Day', key: '2025-12-25' },
+                    { name: 'Friday', date: 'December 26', key: '2025-12-26' },
+                    { name: 'Saturday', date: 'December 27', key: '2025-12-27' },
+                    { name: 'Sunday', date: 'December 28', key: '2025-12-28' }
+                ]
+            },
+            {
+                id: 'week6',
+                title: 'Week 6: December 29-31, 2025',
+                days: [
+                    { name: 'Monday', date: 'December 29', key: '2025-12-29' },
+                    { name: 'Tuesday', date: 'December 30', key: '2025-12-30' },
+                    { name: 'Wednesday', date: 'December 31 - New Year\'s Eve', key: '2025-12-31' }
+                ]
+            }
+        ];
+        
+        const categories = [
+            { key: 'start', title: 'Work to Start', class: 'start' },
+            { key: 'finish', title: 'Work to Finish', class: 'finish' },
+            { key: 'team', title: 'Team to Set Up', class: 'team' },
+            { key: 'contact', title: 'To Contact', class: 'contact' },
+            { key: 'meet', title: 'To Meet', class: 'meet' },
+            { key: 'buy', title: 'To Buy', class: 'buy' },
+            { key: 'order', title: 'To Order', class: 'order' },
+            { key: 'followup', title: 'To Follow Up', class: 'followup' },
+            { key: 'delegate', title: 'To Delegate', class: 'delegate' }
+        ];
+        
+        // Generate HTML for all weeks
+        function generateWeeks() {
+            const container = document.getElementById('plannerContent');
+            let html = '';
+            
+            weeksData.forEach(week => {
+                html += `
+                    <div class="week visible" id="${week.id}">
+                        <div class="week-header">${week.title}</div>
+                        <div class="days-container">`;
+                
+                week.days.forEach(day => {
+                    html += `
+                            <div class="day">
+                                <div class="day-header">
+                                    <span class="day-name">${day.name}</span>
+                                    <span class="day-date">${day.date}</span>
+                                </div>
+                                <div class="day-content">`;
+                    
+                    categories.forEach(cat => {
+                        html += `
+                                    <div class="section ${cat.class}">
+                                        <div class="section-title">${cat.title}</div>
+                                        <div class="section-content" contenteditable="true" data-key="${day.key}-${cat.key}"></div>
+                                    </div>`;
+                    });
+                    
+                    html += `
+                                    <div class="section hours hours-section">
+                                        <div class="section-title">Hours Tracking</div>
+                                        <div class="section-content" contenteditable="true" data-key="${day.key}-hours"></div>
+                                    </div>
+                                </div>
+                            </div>`;
+                });
+                
+                html += `
+                        </div>
+                    </div>`;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // Toggle week visibility
+        function toggleWeek(weekId) {
+            const weekElement = document.getElementById(weekId);
+            const checkbox = document.getElementById(weekId + '-toggle');
+            
+            if (checkbox.checked) {
+                weekElement.classList.add('visible');
+            } else {
+                weekElement.classList.remove('visible');
+            }
+            
+            saveWeekPreferences();
+        }
+        
+        // Save week preferences
+        function saveWeekPreferences() {
+            const prefs = {};
+            weeksData.forEach(week => {
+                const checkbox = document.getElementById(week.id + '-toggle');
+                prefs[week.id] = checkbox.checked;
+            });
+            localStorage.setItem('weekPreferences', JSON.stringify(prefs));
+        }
+        
+        // Load week preferences
+        function loadWeekPreferences() {
+            const saved = localStorage.getItem('weekPreferences');
+            if (saved) {
+                const prefs = JSON.parse(saved);
+                weeksData.forEach(week => {
+                    const checkbox = document.getElementById(week.id + '-toggle');
+                    if (prefs.hasOwnProperty(week.id)) {
+                        checkbox.checked = prefs[week.id];
+                        toggleWeek(week.id);
+                    }
+                });
+            }
+        }
+        
+        // Auto-save functionality
+        let saveTimeout;
+        const saveStatus = document.getElementById('saveStatus');
+        
+        // Load saved data on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            generateWeeks();
+            loadWeekPreferences();
+            loadData();
+        });
+        
+        // Save data when user types
+        document.addEventListener('input', (e) => {
+            if (e.target.classList.contains('section-content')) {
+                clearTimeout(saveTimeout);
+                saveStatus.textContent = '💾 Saving...';
+                saveStatus.style.color = '#f39c12';
+                
+                saveTimeout = setTimeout(() => {
+                    saveData();
+                    saveStatus.textContent = '✓ Auto-saved';
+                    saveStatus.style.color = '#27ae60';
+                }, 1000);
+            }
+        });
+        
+        function saveData() {
+            const sections = document.querySelectorAll('.section-content[contenteditable]');
+            const data = {};
+            
+            sections.forEach(section => {
+                const key = section.getAttribute('data-key');
+                data[key] = section.innerHTML;
+            });
+            
+            localStorage.setItem('workPlanner2025', JSON.stringify(data));
+        }
+        
+        function loadData() {
+            const savedData = localStorage.getItem('workPlanner2025');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                
+                Object.keys(data).forEach(key => {
+                    const section = document.querySelector(`[data-key="${key}"]`);
+                    if (section) {
+                        section.innerHTML = data[key];
+                    }
+                });
+            }
+        }
+        
+        function exportData() {
+            const data = localStorage.getItem('workPlanner2025');
+            if (!data) {
+                alert('No data to export!');
+                return;
+            }
+            
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'work-planner-backup-' + new Date().toISOString().split('T')[0] + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('✓ Data exported successfully!');
+        }
+        
+        function clearAll() {
+            if (confirm('Are you sure you want to clear ALL data? This cannot be undone!')) {
+                if (confirm('Really sure? This will delete everything!')) {
+                    localStorage.removeItem('workPlanner2025');
+                    localStorage.removeItem('weekPreferences');
+                    location.reload();
+                }
+            }
+        }
+        
+        // Prevent losing data on accidental refresh
+        window.addEventListener('beforeunload', (e) => {
+            saveData();
+        });
+    </script>
+</body>
+</html>
